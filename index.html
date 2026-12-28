@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A&M Together</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--pink:#e98da9;--ink:#45343d;--muted:#8b7780;--bg:#fff8fa;--card:#fff;--line:#f2dce4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,sans-serif}
+header{padding:28px 20px 18px;text-align:center;background:linear-gradient(135deg,#ffe5ed,#fff5f8)}
+h1{margin:0;font-size:29px;letter-spacing:.5px}header p{margin:7px 0 0;color:var(--muted)}
+main{max-width:720px;margin:auto;padding:16px 14px 50px}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:17px;margin:12px 0;box-shadow:0 5px 20px #8b52600a}
+h2{font-size:18px;margin:0 0 12px}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+button,.btn{border:0;border-radius:13px;padding:12px 15px;background:var(--pink);color:white;font-weight:650;font-size:14px;cursor:pointer}
+button.secondary{background:#f8e8ee;color:#765765}button:disabled{opacity:.5}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;margin:5px 0 10px;font:inherit;background:#fff}
+textarea{min-height:75px;resize:vertical}.muted{color:var(--muted);font-size:13px}.entry{padding:12px 0;border-top:1px solid var(--line)}.tag{font-size:12px;color:#a05d78}.hidden{display:none}.big{font-size:24px}.pill{display:inline-block;background:#fff0f4;border-radius:30px;padding:6px 10px;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style></head>
+<body>
+<header><h1>♡ A&M Together</h1><p>Наше маленькое пространство для двоих</p></header>
+<main>
+<section class="card" id="account"><h2>Наша комната</h2><p id="welcome" class="muted">Подключаемся…</p><div class="row"><button id="createRoom">Создать комнату</button><button class="secondary" id="copyInvite">Скопировать приглашение</button></div><input id="invite" placeholder="Код приглашения партнёра"><button class="secondary" id="joinRoom">Присоединиться</button><p class="muted" id="roomMsg"></p></section>
+<section class="card"><h2>♡ Наши планы</h2><input id="plan" placeholder="Что хотим сделать вместе?"><div class="row"><input id="planDate" type="datetime-local"><select id="planVisibility"><option value="shared">Общее</option><option value="private">Личное</option></select></div><button onclick="addEntry('plan','plan')">Добавить план</button></section>
+<section class="card"><h2>☁️ Настроение</h2><div class="row"><select id="mood"><option>😊 Радостное</option><option>🥰 Влюблённое</option><option>😌 Спокойное</option><option>😔 Грустное</option><option>😴 Устал(а)</option><option>😤 Раздражённое</option></select><input id="moodNote" placeholder="Хочешь что-то добавить?"></div><button onclick="addEntry('mood','mood')">Поделиться настроением</button></section>
+<section class="card"><h2>🌿 Чем я занят(а)</h2><input id="status" placeholder="Например: учусь, отдыхаю, работаю…"><button onclick="addEntry('status','status')">Обновить статус</button></section>
+<section class="card"><h2>📖 Наш дневник</h2><textarea id="journal" placeholder="Запиши мысль, событие или воспоминание…"></textarea><select id="journalVisibility"><option value="shared">Общее</option><option value="private">Личное</option></select><button onclick="addEntry('journal','journal')">Сохранить запись</button></section>
+<section class="card"><h2>💗 Мне нужно твоё внимание</h2><p class="muted">Мягко дай партнёру понять, что хочешь немного тепла.</p><button onclick="attention()">Я хочу твоего внимания</button></section>
+<section class="card"><h2>📷 Наши фотографии</h2><input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp"><select id="photoVisibility"><option value="shared">Общее фото</option><option value="private">Личное фото</option></select><button id="uploadPhoto">Добавить фото</button><p class="muted">JPG, PNG или WebP до 8 МБ.</p></section>
+<section class="card"><h2>🔔 Уведомления</h2><div id="notifications" class="muted">Нет новых уведомлений.</div><button class="secondary" id="refreshNotifications">Обновить</button></section>
+<section class="card"><h2>🎮 Игры вдвоём</h2><p class="muted">Создай игровую сессию, чтобы начать синхронный раунд.</p><div class="row"><button id="startGame">Начать игру</button><button class="secondary" id="finishGame">Завершить</button></div><p id="gameState" class="muted"></p></section>
+<section class="card"><h2>🎲 Вопрос для нас</h2><p id="question" class="big">Нажмите, чтобы получить вопрос</p><button id="nextQuestion">Новый вопрос</button><p class="muted">Вопросы не повторяются внутри вашей комнаты.</p></section>
+<section class="card"><h2>🔞 Раздел 18+</h2><p class="muted">Отдельный раздел для совершеннолетних. Подтверждение возраста обязательно; в этой стартовой версии контент 18+ не добавлен.</p><button class="secondary" id="adult">Мне исполнилось 18 лет</button><p id="adultMsg" class="muted"></p></section>
+<section class="card"><h2>✨ Наша история</h2><div id="entries" class="muted">Здесь появятся ваши записи.</div></section>
+<footer>A&M Together · Сделано с любовью</footer>
+</main>
+<script>
+const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+let me=null, inviteCode=null, socket=null;
+const auth=()=>tg?.initData ? 'tma '+tg.initData : '';
+async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json','Authorization':auth(),...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.detail||'Ошибка сервера');return d}
+function el(id){return document.getElementById(id)}
+async function init(){try{me=await api('/api/me');el('welcome').textContent=`Привет, ${me.first_name}! `+(me.partner?`Вместе с ${me.partner.first_name} 💗`:(me.couple?'Комната создана — пригласи партнёра':'Создайте комнату для двоих.'));inviteCode=me.invite_code;el('copyInvite').disabled=!inviteCode;el('adultMsg').textContent=me.is_adult?'Возраст подтверждён.':'Раздел 18+ закрыт до подтверждения возраста.';await loadEntries()}catch(e){el('welcome').textContent=e.message}}
+async function addEntry(kind,prefix){try{let content='',visibility='shared',meta={};if(kind==='plan'){content=el('plan').value;visibility=el('planVisibility').value;meta.when=el('planDate').value;el('plan').value=''}if(kind==='mood'){content=el('mood').value;meta.note=el('moodNote').value;el('moodNote').value=''}if(kind==='status'){content=el('status').value;el('status').value=''}if(kind==='journal'){content=el('journal').value;visibility=el('journalVisibility').value;el('journal').value=''}if(!content.trim())return alert('Добавь текст записи');await api('/api/entries',{method:'POST',body:JSON.stringify({kind,content,visibility,meta})});await loadEntries()}catch(e){alert(e.message)}}
+async function attention(){try{await api('/api/entries',{method:'POST',body:JSON.stringify({kind:'attention',content:'Я хочу твоего внимания 💗',visibility:'shared'})});alert('Сообщение появилось в вашей общей истории 💗');await loadEntries()}catch(e){alert(e.message)}}
+async function loadEntries(){try{const rows=await api('/api/entries');el('entries').innerHTML=rows.map(x=>`<div class="entry"><span class="tag">${esc(x.kind)} · ${x.visibility==='private'?'личное':'общее'}</span><div>${esc(x.content)}</div>${x.meta?.note?`<small>${esc(x.meta.note)}</small>`:''}${x.mine?`<button class="secondary" onclick="removeEntry(${x.id})">Удалить</button>`:''}</div>`).join('')||'Пока здесь тихо. Добавьте первую запись 💗'}catch(e){el('entries').textContent=e.message}}
+async function loadNotifications(){try{const rows=await api('/api/notifications');el('notifications').innerHTML=rows.map(n=>`<div class="entry">${esc(n.message)} ${n.read?'':'<span class="pill">новое</span>'}<button class="secondary" onclick="markRead(${n.id})">Прочитано</button></div>`).join('')||'Нет уведомлений.'}catch(e){}}
+async function markRead(id){try{await api('/api/notifications/'+id+'/read',{method:'POST'});loadNotifications()}catch(e){}}
+function connectLive(code){if(!code||socket&&socket.readyState===WebSocket.OPEN)return;try{const proto=location.protocol==='https:'?'wss':'ws';const init=tg?.initData||'';socket=new WebSocket(`${proto}://${location.host}/ws/${encodeURIComponent(code)}?init_data=${encodeURIComponent(init)}`);socket.onmessage=ev=>{const msg=JSON.parse(ev.data);if(['entry_created','entry_deleted','partner_joined','photo_added'].includes(msg.type)){loadEntries();loadNotifications();if(msg.type==='partner_joined')init()}if(msg.type==='game_update')el('gameState').textContent='Сессия: '+msg.game.status+' · ответов: '+Object.keys(msg.game.state.answers||{}).length};socket.onclose=()=>{socket=null}}catch(e){}}
+el('refreshNotifications').onclick=loadNotifications;
+el('uploadPhoto').onclick=async()=>{const f=el('photoFile').files[0];if(!f)return alert('Выбери фотографию');const fd=new FormData();fd.append('file',f);fd.append('visibility',el('photoVisibility').value);try{const r=await fetch('/api/photos',{method:'POST',headers:{Authorization:auth()},body:fd});const d=await r.json();if(!r.ok)throw Error(d.detail||'Ошибка загрузки');el('photoFile').value='';await loadEntries()}catch(e){alert(e.message)}};
+el('startGame').onclick=async()=>{try{const g=await api('/api/games',{method:'POST',body:JSON.stringify({action:'start',game_type:'question'})});el('gameState').textContent='Игра началась · '+g.id}catch(e){alert(e.message)}};
+el('finishGame').onclick=async()=>{try{const g=await api('/api/games',{method:'POST',body:JSON.stringify({action:'finish'})});el('gameState').textContent='Игра завершена'}catch(e){alert(e.message)}};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function removeEntry(id){try{await api('/api/entries/'+id,{method:'DELETE'});await loadEntries()}catch(e){alert(e.message)}}
+el('createRoom').onclick=async()=>{try{const d=await api('/api/couple',{method:'POST'});inviteCode=d.invite_code;el('copyInvite').disabled=false;el('roomMsg').textContent='Код комнаты: '+inviteCode;await init()}catch(e){alert(e.message)}};
+el('copyInvite').onclick=()=>{if(!inviteCode)return;const url=me?.invite_link||`https://t.me/AandMtogetherbot?startapp=${inviteCode}`;navigator.clipboard?.writeText(url).then(()=>el('roomMsg').textContent='Ссылка скопирована: '+url).catch(()=>el('roomMsg').textContent=url)};
+el('joinRoom').onclick=async()=>{try{await api('/api/couple/join',{method:'POST',body:JSON.stringify({code:el('invite').value.trim()})});await init();el('roomMsg').textContent='Вы вместе в одной комнате 💗'}catch(e){alert(e.message)}};
+el('nextQuestion').onclick=async()=>{try{const q=await api('/api/questions/next');el('question').textContent=q.finished?q.message:q.text}catch(e){alert(e.message)}};
+el('adult').onclick=async()=>{if(!confirm('Подтверди, что тебе исполнилось 18 лет.'))return;try{await api('/api/adult',{method:'POST',body:JSON.stringify({confirmed:true})});el('adultMsg').textContent='Возраст подтверждён.'}catch(e){alert(e.message)}};
+init();
+</script></body></html>
